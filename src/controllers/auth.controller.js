@@ -1,6 +1,7 @@
 import { TokenBlackList } from "../models/tokenBlackList.model";
 import { User } from "../models/user.model";
 import jwt from "jsonwebtoken";
+import { sendRegistrationEmail } from "../utils/email";
 
 /**
  * user register controller
@@ -27,7 +28,9 @@ export const userRegister = async (req, res) => {
 
   res.cookie("token", token);
 
-  res.status(201).json({
+  await sendRegistrationEmail(user.name, user.email)
+
+  return res.status(201).json({
     success: true,
     message: "User Account created successfully",
     user:{
@@ -38,7 +41,7 @@ export const userRegister = async (req, res) => {
     token
   })
 } catch (error) {
-   res.status(500).json({
+   return res.status(500).json({
      message: "Internal Server Error",
      error: message.error
    }) 
@@ -70,7 +73,7 @@ export const userLogin = async (req, res) => {
     
     res.cookie("token", token);
     
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "User Login successfull",
       user:{
@@ -82,7 +85,7 @@ export const userLogin = async (req, res) => {
     })
     
   } catch (error) { 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Internal Server Error",
       error: message.error
     }) 
@@ -107,7 +110,7 @@ export const userLogout = async (req, res) => {
     res.clearCookie("token");
     return res.status(200).json({success: false, message: "User Logged out Successfully"});
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       message: "Internal Server Error",
       error: message.error
     }) 
