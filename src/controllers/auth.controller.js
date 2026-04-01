@@ -1,3 +1,4 @@
+import { TokenBlackList } from "../models/tokenBlackList.model";
 import { User } from "../models/user.model";
 import jwt from "jsonwebtoken";
 
@@ -59,9 +60,9 @@ export const userLogin = async (req, res) => {
       return res.status().json({success: false, message: "Invalid Credentials"});
     };
     
-    const isValid = await User.comparePassword(password);
+    const isValidPassword = await User.comparePassword(password);
     
-    if (!isValid) {
+    if (!isValidPassword) {
       return res.status().json({success: false, message: "Email or password is invalid"});
     };
     
@@ -100,6 +101,8 @@ export const userLogout = async (req, res) => {
     if(!token) {
       return res.status(200).json({success: false, message: "User Logged out Successfully"});
     }
+
+    await TokenBlackList.create({token});
     
     res.clearCookie("token");
     return res.status(200).json({success: false, message: "User Logged out Successfully"});
