@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { createTransport } from "nodemailer";
 
 export const transporter = createTransport({
